@@ -109,6 +109,27 @@ pnpm test:watch    # re-run tests on file changes
 - Reanimated does not load under Jest. For a component built on `PressableScale`, add `jest.mock('@/components/ui/PressableScale')`: it swaps in a plain `Pressable` from `src/components/ui/__mocks__/`, with the same behavior and accessibility props.
 - `test(<scope>): …` is the commit type for a change that only adds or updates tests.
 
+## E2E tests
+
+End-to-end flows run with [Maestro](https://docs.maestro.dev) on the installed app, from `.maestro/`.
+
+`book-survives-restart.yaml` signs up a new account, adds a book by its ISBN, checks it in the library, then closes and reopens the app and checks it again. A new account per run (`e2e-<timestamp>@example.com`) means no credentials to share and no data to clean up: the flow can be replayed as is.
+
+### Prerequisites
+
+- **Maestro CLI**: download [maestro.zip](https://github.com/mobile-dev-inc/maestro/releases/latest/download/maestro.zip), extract it and add its `bin` folder to `PATH`. It needs Java 17 or later, with `JAVA_HOME` set.
+- **An Android emulator** (Android Studio) with the `development` build installed, and Metro running (`pnpm start`). The flow opens the dev client on `http://10.0.2.2:8081`, the PC as seen from the emulator, so Metro must get port 8081: if `pnpm start` offers another port, stop whatever holds 8081 first.
+- **Email confirmation turned off** in Supabase (Authentication → Sign In / Providers → Email): the flow expects to be signed in right after signing up.
+
+### Running
+
+```bash
+maestro test .maestro/
+```
+
+- Target elements with their `testID` (`sign-up-email`, `isbn-input`, `tab-library`…) rather than a long text that may change.
+- `maestro studio` shows the screen and its elements, to find a selector or see where a flow stops.
+
 ## Code conventions
 
 - Files and components in PascalCase (`BookCard.tsx`, `GoogleBooks.ts`). Route files in `src/app/` are the exception: they use kebab-case, following the [Expo Router notation](https://docs.expo.dev/router/basics/notation/) (`sign-in.tsx`, `book/[id].tsx`, `_layout.tsx`).
