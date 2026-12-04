@@ -64,6 +64,7 @@ export default function SignUpScreen() {
         </>
       }>
       <TextField
+        testID="sign-up-email"
         label="Email"
         icon={FieldIcons.email}
         value={email}
@@ -76,6 +77,7 @@ export default function SignUpScreen() {
         textContentType="emailAddress"
       />
       <TextField
+        testID="sign-up-password"
         label="Mot de passe"
         icon={FieldIcons.password}
         value={password}
@@ -88,6 +90,7 @@ export default function SignUpScreen() {
         textContentType="newPassword"
       />
       <TextField
+        testID="sign-up-confirmation"
         label="Confirmer le mot de passe"
         icon={FieldIcons.password}
         value={confirmation}

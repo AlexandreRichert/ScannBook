@@ -1,0 +1,67 @@
+# a book survives a restart: a new account adds a book by its ISBN, then finds it again after relaunching
+appId: com.alexandrerichert.scannbook
+---
+# the session lives in AsyncStorage, which clearState wipes; launchApp also grants the camera permission
+- launchApp:
+    clearState: true
+# development build: start the app from the link, so the dev client loads the JavaScript from Metro on the PC
+# (10.0.2.2 is the PC, seen from the emulator). Sent to an app still starting, the link is ignored.
+- stopApp
+- openLink: exp+scannbook://expo-development-client/?url=http%3A%2F%2F10.0.2.2%3A8081&disableOnboarding=1&disableAutoLaunch=1&disableFab=1
+# a fresh install starts with the app's onboarding. Metro's first bundle can take over a minute on an emulator
+- extendedWaitUntil:
+    visible:
+      id: onboarding-skip
+    timeout: 180000
+- tapOn:
+    id: onboarding-skip
+
+# the library belongs to an account: one new account per run
+- tapOn: Créer un compte
+- tapOn:
+    id: sign-up-email
+- inputText: ${'e2e-' + Date.now() + '@example.com'}
+- tapOn:
+    id: sign-up-password
+- inputText: password-for-tests
+- tapOn:
+    id: sign-up-confirmation
+- inputText: password-for-tests
+# Enter submits the form, like the keyboard's "go" key
+- pressKey: Enter
+- tapOn:
+    id: tab-profile
+# signed in: the sign-out button sits at the bottom of the profile
+- scrollUntilVisible:
+    element: Se déconnecter
+
+# manual ISBN entry, from the scanner
+- tapOn:
+    id: tab-scan
+- tapOn: Saisir l.ISBN à la main
+- tapOn:
+    id: isbn-input
+- inputText: '9782070612758'
+- pressKey: Enter
+# the book screen waits for Google Books, then adds to "À lire" by default
+- extendedWaitUntil:
+    visible: Ajouter à ma bibliothèque
+    timeout: 30000
+- tapOn: Ajouter à ma bibliothèque
+- assertVisible: Dans mes livres
+# the ISBN screen was replaced by the book screen: back returns to the scanner
+- back
+- tapOn:
+    id: tab-library
+- assertVisible: À lire, 1 livre
+
+# no clearState this time: the session comes back from the phone, the library from Supabase
+- stopApp
+- openLink: exp+scannbook://expo-development-client/?url=http%3A%2F%2F10.0.2.2%3A8081&disableOnboarding=1&disableAutoLaunch=1&disableFab=1
+- extendedWaitUntil:
+    visible:
+      id: tab-library
+    timeout: 60000
+- tapOn:
+    id: tab-library
+- assertVisible: À lire, 1 livre
